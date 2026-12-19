@@ -137,7 +137,6 @@ public class Model extends Observable {
      *  Empty spaces are stored as null.
      * */
     public static boolean emptySpaceExists(Board b) {
-        // TODO: Fill in this function.
         /* loop on the board by tile
             if tile is null then return true, else return false
              {

@@ -138,6 +138,24 @@ public class Model extends Observable {
      * */
     public static boolean emptySpaceExists(Board b) {
         // TODO: Fill in this function.
+        /* loop on the board by tile
+            if tile is null then return true, else return false
+             {
+                {0, 0, 0, 0},
+                {2, 4, 2, 4},
+                {4, 2, 4, 2},
+                {2, 4, 2, 4},
+             }
+        */
+        int boardSize = b.size();
+        for(int col = 0; col < boardSize; col++){
+            for(int row = 0; row < boardSize; row++){
+                Tile currentTile = b.tile(col, row);
+                if (currentTile == null){
+                    return true;
+                }
+            }
+        }
         return false;
     }
 

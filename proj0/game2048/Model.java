@@ -164,7 +164,19 @@ public class Model extends Observable {
      * given a Tile object t, we get its value with t.value().
      */
     public static boolean maxTileExists(Board b) {
-        // TODO: Fill in this function.
+        int boardSize = b.size();
+        for(int col = 0; col < boardSize; col++){
+            for(int row = 0; row < boardSize; row++){
+                Tile currentTile = b.tile(col, row);
+                if (currentTile == null){
+                    continue;
+                }
+                int currentValue = currentTile.value();
+                if (currentValue == Model.MAX_PIECE){
+                    return true;
+                }
+            }
+        }
         return false;
     }
 

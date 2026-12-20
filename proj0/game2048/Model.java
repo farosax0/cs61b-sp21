@@ -187,9 +187,43 @@ public class Model extends Observable {
      * 2. There are two adjacent tiles with the same value.
      */
     public static boolean atLeastOneMoveExists(Board b) {
-        // TODO: Fill in this function.
+        if(Model.emptySpaceExists(b) || Model.maxTileExists(b)) {return true;}
+        // use the same loop to compare between two adjacent tiles
+        int boardSize = b.size();
+        for (int col = 0; col < boardSize; col++) {
+            for (int row = 0; row < boardSize; row++) {
+                int currentTileVal = b.tile(col, row).value();
+                // check by direction
+                /*
+                 First: Right direction
+                    available if  NOT row+1 == boardSize
+                 Second: Left direction
+                    available if  NOT row-1 < 0
+                 Third: Up direction
+                     available if NOT col-1 < 0
+                 Fourth: Down direction
+                     available if NOT col+1 == boardSize
+                 */
+                if (!(row+1 == boardSize)){
+                    int rightTileVal = b.tile(col, row+1).value();
+                    if (currentTileVal == rightTileVal){return true;}
+                }
+                if (!(row-1 < 0)) {
+                    int leftTileVal = b.tile(col, row-1).value();
+                    if (currentTileVal == leftTileVal){return true;}
+                }
+                if (!(col-1 < 0)) {
+                    int upperTileVal = b.tile(col-1, row).value();
+                    if (currentTileVal == upperTileVal){return true;}
+                }
+                if (!(col+1 == boardSize)) {
+                    int lowerTileVal = b.tile(col+1, row).value();
+                    if (currentTileVal == lowerTileVal){return true;}
+                }
+            }
+                }
         return false;
-    }
+            }
 
 
     @Override

@@ -111,8 +111,56 @@ public class Model extends Observable {
         changed = false;
 
         // TODO: Modify this.board (and perhaps this.score) to account
-        // for the tilt to the Side SIDE. If the board changed, set the
-        // changed local variable to true.
+        /* for the tilt to the Side SIDE. If the board changed, set the
+         changed local variable to true.
+         */
+         // init needed vars
+        Board b = this.board;
+        int boardSize = b.size();
+        // core logic starts here
+        /*
+                            col0 col1 col2 col3
+            after[0]  ->   {  0,   0,   4,   2 }   <- board row 3 (top)
+            after[1]  ->   {  0,   0,   0,   0 }   <- board row 2
+            after[2]  ->   {  0,   0,   0,   0 }   <- board row 1
+            after[3]  ->   {  0,   0,   0,   0 }   <- board row 0 (bottom)
+         */
+        // col is fixed and row will iterate
+        b.setViewingPerspective(side);
+        boolean isChanged = false;
+        for (int col = 0; col < boardSize; col++){
+            // int topEmptyIndex = 0;
+            int topEmptyIndex = giveFirstEmptyIndex(b, boardSize, col);
+            // find fist valid tile
+            int firstValidRow = giveFirstValidRow(b, boardSize, col);
+            if (firstValidRow == -1) { // then no valid tile in this column, no operations needed
+                isChanged = false;
+                continue;
+            }
+            Tile firstValidTile = b.tile(col, firstValidRow);
+            // at this point, there is at least one valid tile
+            Tile secondValidTile = nearestTileNotNull(b, firstValidRow, col);
+            if (secondValidTile == null){ // then only one value exist here "firstValidTile", move it
+                isChanged = moveNoMerge(topEmptyIndex, col);
+                if (isChanged){
+                    changed = true;
+                }
+            }
+            // if 1st valid tile equals 2nd one, merge them and then move normally
+            else if (firstValidTile.value() == secondValidTile.value()){
+               isChanged = moveWithMerge(col);
+                if (isChanged){
+                    changed = true;
+                }
+            } else { // this means that first valid value not equal to the second one, move them normally
+                isChanged = moveNoMerge(topEmptyIndex, col);
+                if (isChanged){
+                    changed = true;
+                }
+            }
+
+        }
+        b.setViewingPerspective(Side.NORTH);
 
         checkGameOver();
         if (changed) {
@@ -120,6 +168,117 @@ public class Model extends Observable {
         }
         return changed;
     }
+     /** Returns the top empty place in a given column, if no empty space, it returns -1*/
+    public static int giveFirstEmptyIndex(Board b, int boardSize, int col){
+        /*
+                           col0 col1 col2 col3
+            after[0]  ->   {  0,   0,   4,   2 }   <- board row 3 (top)
+            after[1]  ->   {  0,   0,   0,   0 }   <- board row 2
+            after[2]  ->   {  0,   0,   0,   0 }   <- board row 1
+            after[3]  ->   {  0,   0,   0,   0 }   <- board row 0 (bottom)
+         */
+        int topEmptyIndex = 3;
+        for (int row = boardSize-1; row >= 0; row--){ // start always at row=3
+            Tile myTile = b.tile(col, row);
+            if (myTile == null){
+                if (topEmptyIndex >= row){ // for col=2, is 3 >= 2 -> yes, then assign topEmptyIndex to 2
+                    topEmptyIndex = row;
+                    return topEmptyIndex;
+                }
+            }
+        }
+        return -1;
+    }
+    /** Returns the first not null tile in a given column, if all are null it returns null*/
+    public static int giveFirstValidRow(Board b, int boardSize, int col){
+        /*
+                            col0 col1 col2 col3
+            after[0]  ->   {  0,   0,   4,   2 }   <- board row 3 (top)
+            after[1]  ->   {  0,   0,   0,   0 }   <- board row 2
+            after[2]  ->   {  0,   0,   0,   0 }   <- board row 1
+            after[3]  ->   {  0,   0,   0,   0 }   <- board row 0 (bottom)
+         */
+        for (int row = boardSize-1; row >= 0; row--){
+            Tile firstValidTile = b.tile(col, row);
+            if (firstValidTile != null){
+                return row;
+            }
+        }
+        return -1;
+    }
+    /**
+     Returns the nearest valid tile, if didn't find, it sends null
+     */
+    public static Tile nearestTileNotNull(Board b, int firstValidRow, int col){
+        int boardSize = b.size();
+        // if firstValidColIndex is the last index in board func will crash, handle
+        if (firstValidRow == 0) {
+            // nothing under it. return null
+            Tile nullTile = null;
+            return nullTile;
+        }
+        // if nothing is valid send null
+        for (int row = firstValidRow-1; row >= 0; row--){
+            Tile myTile = b.tile(col, row);
+            if (myTile != null){
+                return myTile;
+            }
+        }
+        Tile nullTile = null;
+        return nullTile;
+    }
+
+    public boolean moveNoMerge(int topRowIndex, int col){
+        Board b = this.board;
+        int boardSize = b.size();
+        int emptyIndex = topRowIndex;
+        boolean isMoved = false;
+        /*
+                            col0 col1 col2 col3
+            after[0]  ->   {  0,   0,   4,   0 }   <- board row 3 (top)
+            after[1]  ->   {  0,   0,   0,   2 }   <- board row 2
+            after[2]  ->   {  0,   0,   0,   0 }   <- board row 1
+            after[3]  ->   {  0,   0,   0,   0 }   <- board row 0 (bottom)
+         */
+        for (int row = topRowIndex-1; row >= 0; row--){
+            Tile tileToMove = b.tile(col, row);
+            if (tileToMove != null) {
+                b.move(col, emptyIndex, tileToMove);
+                emptyIndex--;
+                isMoved = true;
+            }
+        }
+        return isMoved;
+    }
+
+    public boolean moveWithMerge(int col){
+        Board b = this.board;
+        int boardSize = b.size();
+        int target = boardSize - 1;     // recomputed here, so topRowIndex isn't used
+        boolean canMerge = false;  // can the tile above target still merge?
+        boolean moved = false;
+
+        for (int row = boardSize - 1; row >= 0; row--) {
+            Tile tile = b.tile(col, row);
+            if (tile == null) {
+                continue;
+            }
+            if (canMerge && b.tile(col, target + 1).value() == tile.value()) {
+                b.move(col, target + 1, tile);
+                score += b.tile(col, target + 1).value();
+                canMerge = false;  // a merged tile can't merge again
+                moved = true;
+            } else {
+                if (row != target) {
+                    b.move(col, target, tile);
+                    moved = true;
+                }
+                target--;
+                canMerge = true;
+            }
+        }
+        return moved;
+        }
 
     /** Checks if the game is over and sets the gameOver variable
      *  appropriately.

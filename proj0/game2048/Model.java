@@ -111,8 +111,56 @@ public class Model extends Observable {
         changed = false;
 
         // TODO: Modify this.board (and perhaps this.score) to account
-        // for the tilt to the Side SIDE. If the board changed, set the
-        // changed local variable to true.
+        /* for the tilt to the Side SIDE. If the board changed, set the
+         changed local variable to true.
+         */
+         // init needed vars
+        Board b = this.board;
+        int boardSize = b.size();
+        // core logic starts here
+        /*
+                            col0 col1 col2 col3
+            after[0]  ->   {  0,   0,   4,   2 }   <- board row 3 (top)
+            after[1]  ->   {  0,   0,   0,   0 }   <- board row 2
+            after[2]  ->   {  0,   0,   0,   0 }   <- board row 1
+            after[3]  ->   {  0,   0,   0,   0 }   <- board row 0 (bottom)
+         */
+        // col is fixed and row will iterate
+        b.setViewingPerspective(side);
+        boolean isChanged = false;
+        for (int col = 0; col < boardSize; col++){
+            // int topEmptyIndex = 0;
+            int topEmptyIndex = giveFirstEmptyIndex(b, boardSize, col);
+            // find fist valid tile
+            int firstValidRow = giveFirstValidRow(b, boardSize, col);
+            if (firstValidRow == -1) { // then no valid tile in this column, no operations needed
+                isChanged = false;
+                continue;
+            }
+            Tile firstValidTile = b.tile(col, firstValidRow);
+            // at this point, there is at least one valid tile
+            Tile secondValidTile = nearestTileNotNull(b, firstValidRow, col);
+            if (secondValidTile == null){ // then only one value exist here "firstValidTile", move it
+                isChanged = moveNoMerge(topEmptyIndex, col);
+                if (isChanged){
+                    changed = true;
+                }
+            }
+            // if 1st valid tile equals 2nd one, merge them and then move normally
+            else if (firstValidTile.value() == secondValidTile.value()){
+               isChanged = moveWithMerge(topEmptyIndex, col);
+                if (isChanged){
+                    changed = true;
+                }
+            } else { // this means that first valid value not equal to the second one, move them normally
+                isChanged = moveNoMerge(topEmptyIndex, col);
+                if (isChanged){
+                    changed = true;
+                }
+            }
+
+        }
+        b.setViewingPerspective(Side.NORTH);
 
         checkGameOver();
         if (changed) {

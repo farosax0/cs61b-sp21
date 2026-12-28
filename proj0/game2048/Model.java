@@ -206,6 +206,28 @@ public class Model extends Observable {
         }
         return -1;
     }
+    /**
+     Returns the nearest valid tile, if didn't find, it sends null
+     */
+    public static Tile nearestTileNotNull(Board b, int firstValidRow, int col){
+        int boardSize = b.size();
+        // if firstValidColIndex is the last index in board func will crash, handle
+        if (firstValidRow == 0) {
+            // nothing under it. return null
+            Tile nullTile = null;
+            return nullTile;
+        }
+        // if nothing is valid send null
+        for (int row = firstValidRow-1; row >= 0; row--){
+            Tile myTile = b.tile(col, row);
+            if (myTile != null){
+                return myTile;
+            }
+        }
+        Tile nullTile = null;
+        return nullTile;
+    }
+
 
     /** Checks if the game is over and sets the gameOver variable
      *  appropriately.

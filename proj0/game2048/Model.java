@@ -228,6 +228,33 @@ public class Model extends Observable {
         return nullTile;
     }
 
+    public boolean moveNoMerge(int topRowIndex, int col){
+        Board b = this.board;
+        int boardSize = b.size();
+        int emptyIndex = topRowIndex;
+        boolean isMoved = false;
+        /*
+                            col0 col1 col2 col3
+            after[0]  ->   {  0,   0,   4,   0 }   <- board row 3 (top)
+            after[1]  ->   {  0,   0,   0,   2 }   <- board row 2
+            after[2]  ->   {  0,   0,   0,   0 }   <- board row 1
+            after[3]  ->   {  0,   0,   0,   0 }   <- board row 0 (bottom)
+         */
+        for (int row = topRowIndex-1; row >= 0; row--){
+            Tile tileToMove = b.tile(col, row);
+            if (tileToMove != null) {
+                b.move(col, emptyIndex, tileToMove);
+                emptyIndex--;
+                isMoved = true;
+            }
+        }
+        return isMoved;
+    }
+
+    public boolean moveWithMerge(int topColIndex, int row){
+        // TODO: fill this please
+        return false;
+    }
 
     /** Checks if the game is over and sets the gameOver variable
      *  appropriately.

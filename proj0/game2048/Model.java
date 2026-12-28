@@ -168,6 +168,44 @@ public class Model extends Observable {
         }
         return changed;
     }
+     /** Returns the top empty place in a given column, if no empty space, it returns -1*/
+    public static int giveFirstEmptyIndex(Board b, int boardSize, int col){
+        /*
+                           col0 col1 col2 col3
+            after[0]  ->   {  0,   0,   4,   2 }   <- board row 3 (top)
+            after[1]  ->   {  0,   0,   0,   0 }   <- board row 2
+            after[2]  ->   {  0,   0,   0,   0 }   <- board row 1
+            after[3]  ->   {  0,   0,   0,   0 }   <- board row 0 (bottom)
+         */
+        int topEmptyIndex = 3;
+        for (int row = boardSize-1; row >= 0; row--){ // start always at row=3
+            Tile myTile = b.tile(col, row);
+            if (myTile == null){
+                if (topEmptyIndex >= row){ // for col=2, is 3 >= 2 -> yes, then assign topEmptyIndex to 2
+                    topEmptyIndex = row;
+                    return topEmptyIndex;
+                }
+            }
+        }
+        return -1;
+    }
+    /** Returns the first not null tile in a given column, if all are null it returns null*/
+    public static int giveFirstValidRow(Board b, int boardSize, int col){
+        /*
+                            col0 col1 col2 col3
+            after[0]  ->   {  0,   0,   4,   2 }   <- board row 3 (top)
+            after[1]  ->   {  0,   0,   0,   0 }   <- board row 2
+            after[2]  ->   {  0,   0,   0,   0 }   <- board row 1
+            after[3]  ->   {  0,   0,   0,   0 }   <- board row 0 (bottom)
+         */
+        for (int row = boardSize-1; row >= 0; row--){
+            Tile firstValidTile = b.tile(col, row);
+            if (firstValidTile != null){
+                return row;
+            }
+        }
+        return -1;
+    }
 
     /** Checks if the game is over and sets the gameOver variable
      *  appropriately.

@@ -148,7 +148,7 @@ public class Model extends Observable {
             }
             // if 1st valid tile equals 2nd one, merge them and then move normally
             else if (firstValidTile.value() == secondValidTile.value()){
-               isChanged = moveWithMerge(topEmptyIndex, col);
+               isChanged = moveWithMerge(col);
                 if (isChanged){
                     changed = true;
                 }
@@ -251,10 +251,34 @@ public class Model extends Observable {
         return isMoved;
     }
 
-    public boolean moveWithMerge(int topColIndex, int row){
-        // TODO: fill this please
-        return false;
-    }
+    public boolean moveWithMerge(int col){
+        Board b = this.board;
+        int boardSize = b.size();
+        int target = boardSize - 1;     // recomputed here, so topRowIndex isn't used
+        boolean canMerge = false;  // can the tile above target still merge?
+        boolean moved = false;
+
+        for (int row = boardSize - 1; row >= 0; row--) {
+            Tile tile = b.tile(col, row);
+            if (tile == null) {
+                continue;
+            }
+            if (canMerge && b.tile(col, target + 1).value() == tile.value()) {
+                b.move(col, target + 1, tile);
+                score += b.tile(col, target + 1).value();
+                canMerge = false;  // a merged tile can't merge again
+                moved = true;
+            } else {
+                if (row != target) {
+                    b.move(col, target, tile);
+                    moved = true;
+                }
+                target--;
+                canMerge = true;
+            }
+        }
+        return moved;
+        }
 
     /** Checks if the game is over and sets the gameOver variable
      *  appropriately.
